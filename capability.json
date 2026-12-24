@@ -1,0 +1,373 @@
+{
+  "schemaVersion": "1",
+  "name": "@nuxt-layers/federation",
+  "version": "0.0.0",
+  "classification": "technical",
+  "status": "target-contract",
+  "provides": [
+    {
+      "capability": "Federation",
+      "contractVersion": "1",
+      "interfaces": [
+        "peer-management",
+        "publication-exchange",
+        "synchronisation",
+        "withdrawal",
+        "federation-http",
+        "federation-settings",
+        "federation-events",
+        "federation-tasks",
+        "federation-errors",
+        "federation-health",
+        "federation-report-source",
+        "federation-portability",
+        "federation-presentation",
+        "help-resources",
+        "internationalisation-resources"
+      ]
+    }
+  ],
+  "requires": [
+    {
+      "capability": "IamIntegration",
+      "contractVersion": "^1",
+      "optional": false,
+      "interfaces": [
+        "caller-resolution",
+        "access-decision-port"
+      ],
+      "purpose": "Scoped caller resolution and access decisions."
+    },
+    {
+      "capability": "Configuration",
+      "contractVersion": "^2",
+      "optional": false,
+      "interfaces": [
+        "setting-declaration",
+        "effective-settings"
+      ],
+      "purpose": "Declared settings and effective values."
+    },
+    {
+      "capability": "Clock",
+      "contractVersion": "^1",
+      "optional": false,
+      "interfaces": [
+        "current-time",
+        "temporal-validation"
+      ],
+      "purpose": "Time, expiry and signature lifetime."
+    },
+    {
+      "capability": "Cryptographic",
+      "contractVersion": "^1",
+      "optional": false,
+      "interfaces": [
+        "digital-signatures",
+        "content-digests",
+        "cryptographic-profiles"
+      ],
+      "purpose": "Transport signatures and digests; the Ed25519 profile is not yet published."
+    },
+    {
+      "capability": "UUIDGenerator",
+      "contractVersion": "^1",
+      "optional": false,
+      "interfaces": [
+        "generate-uuid"
+      ],
+      "purpose": "Identifiers issued by Federation."
+    },
+    {
+      "capability": "ErrorNormalisation",
+      "contractVersion": "^1",
+      "optional": false,
+      "interfaces": [
+        "normalise-error"
+      ],
+      "purpose": "Source error catalogue and safe projection."
+    },
+    {
+      "capability": "Audit",
+      "contractVersion": "^1",
+      "optional": false,
+      "interfaces": [
+        "evidence-intake"
+      ],
+      "purpose": "Accountable evidence."
+    },
+    {
+      "capability": "Privacy",
+      "contractVersion": "^1",
+      "optional": false,
+      "interfaces": [
+        "disclosure-constraint",
+        "retention-coordination"
+      ],
+      "purpose": "Disclosure and retention constraints."
+    },
+    {
+      "capability": "LegalCompliance",
+      "contractVersion": "^1",
+      "optional": false,
+      "interfaces": [
+        "qualified-constraint",
+        "rule-qualification"
+      ],
+      "purpose": "Legal qualification of transfer and retention."
+    },
+    {
+      "capability": "Scheduler",
+      "contractVersion": "^1",
+      "optional": false,
+      "interfaces": [
+        "schedule-registration",
+        "occurrence-dispatch"
+      ],
+      "purpose": "Unattended exchange and expiry."
+    },
+    {
+      "capability": "ContentSecurity",
+      "contractVersion": "^1",
+      "optional": true,
+      "interfaces": [
+        "assessment-request",
+        "assessment-query"
+      ],
+      "purpose": "Required when receiving user-facing content."
+    },
+    {
+      "capability": "Verification",
+      "contractVersion": null,
+      "contractStatus": "unpublished",
+      "optional": true,
+      "interfaces": [
+        "issuer-trust",
+        "qualified-finding"
+      ],
+      "purpose": "Selected issuer assurance."
+    },
+    {
+      "capability": "Moderation",
+      "contractVersion": null,
+      "contractStatus": "unpublished",
+      "optional": true,
+      "interfaces": [
+        "case-intake",
+        "moderation-decision",
+        "appeal"
+      ],
+      "purpose": "Review and referral."
+    },
+    {
+      "capability": "Workflow",
+      "contractVersion": "^1",
+      "optional": true,
+      "interfaces": [
+        "approval-case",
+        "approval-outcome",
+        "procedure-requirement-evidence"
+      ],
+      "purpose": "Mandated procedures."
+    },
+    {
+      "capability": "MessageQueue",
+      "contractVersion": "^1",
+      "optional": true,
+      "interfaces": [
+        "message-handoff"
+      ],
+      "purpose": "Distributed event delivery."
+    },
+    {
+      "capability": "Logging",
+      "contractVersion": "^1",
+      "optional": true,
+      "interfaces": [
+        "diagnostic-intake"
+      ],
+      "purpose": "Diagnostics."
+    },
+    {
+      "capability": "Observability",
+      "contractVersion": "^1",
+      "optional": true,
+      "interfaces": [
+        "signal-intake"
+      ],
+      "purpose": "Health signals."
+    },
+    {
+      "capability": "Integrations",
+      "contractVersion": null,
+      "contractStatus": "unpublished",
+      "optional": true,
+      "interfaces": [
+        "provider-operation",
+        "connection-management"
+      ],
+      "purpose": "Selected external adapter."
+    },
+    {
+      "capability": "SiteHosting",
+      "contractVersion": null,
+      "contractStatus": "unpublished",
+      "optional": true,
+      "interfaces": [
+        "site-binding",
+        "hostname-resolution"
+      ],
+      "purpose": "Site-managed origin."
+    },
+    {
+      "capability": "SemanticPresentationTheme",
+      "contractVersion": "^1",
+      "optional": true,
+      "interfaces": [
+        "effective-theme"
+      ],
+      "purpose": "Theme of the management workspace."
+    },
+    {
+      "capability": "UI",
+      "contractVersion": "^1",
+      "optional": true,
+      "interfaces": [
+        "component-library"
+      ],
+      "purpose": "Components of the management workspace."
+    },
+    {
+      "capability": "Caching",
+      "contractVersion": "^1",
+      "optional": true,
+      "interfaces": [
+        "cache-read",
+        "cache-write",
+        "cache-invalidation"
+      ],
+      "purpose": "Public manifest and summary acceleration."
+    }
+  ],
+  "publicExports": [
+    ".",
+    "./contracts",
+    "./nuxt",
+    "./presentation",
+    "./i18n",
+    "./help",
+    "./testing"
+  ],
+  "ports": [
+    {
+      "port": "database",
+      "optional": false,
+      "purpose": "Scoped PostgreSQL connections for the federation schema."
+    },
+    {
+      "port": "iam",
+      "optional": false,
+      "purpose": "Scoped caller resolution and access decisions."
+    },
+    {
+      "port": "settings",
+      "optional": false,
+      "purpose": "Effective settings and governed change."
+    },
+    {
+      "port": "clock",
+      "optional": false,
+      "purpose": "Time and synchronisation assurance."
+    },
+    {
+      "port": "signatures",
+      "optional": false,
+      "purpose": "Ed25519 signing and verification with custody."
+    },
+    {
+      "port": "secrets",
+      "optional": false,
+      "purpose": "Host secret custody."
+    },
+    {
+      "port": "audit",
+      "optional": false,
+      "purpose": "Accountable evidence intake."
+    },
+    {
+      "port": "policy",
+      "optional": false,
+      "purpose": "Qualified policy decisions."
+    },
+    {
+      "port": "privacy",
+      "optional": false,
+      "purpose": "Disclosure and retention qualification."
+    },
+    {
+      "port": "legal",
+      "optional": false,
+      "purpose": "Legal qualification."
+    },
+    {
+      "port": "scheduler",
+      "optional": false,
+      "purpose": "Recurring task registration."
+    },
+    {
+      "port": "safety",
+      "optional": true,
+      "purpose": "Screening of received content; required when receiving user-facing content."
+    },
+    {
+      "port": "verification",
+      "optional": true,
+      "purpose": "Issuer findings."
+    },
+    {
+      "port": "moderation",
+      "optional": true,
+      "purpose": "Referral and decisions."
+    },
+    {
+      "port": "workflow",
+      "optional": true,
+      "purpose": "Approval outcomes."
+    },
+    {
+      "port": "replies",
+      "optional": true,
+      "purpose": "Source admission of federated replies."
+    },
+    {
+      "port": "events",
+      "optional": true,
+      "purpose": "Committed event transport."
+    },
+    {
+      "port": "diagnostics",
+      "optional": true,
+      "purpose": "Diagnostic intake."
+    },
+    {
+      "port": "telemetry",
+      "optional": true,
+      "purpose": "Signal intake."
+    },
+    {
+      "port": "origins",
+      "optional": true,
+      "purpose": "Site-managed origin verification."
+    },
+    {
+      "port": "cache",
+      "optional": true,
+      "purpose": "Public and summary cache."
+    }
+  ],
+  "integration": {
+    "contract": "CONTRACT.md is the target contract; nothing is implemented or released.",
+    "composition": "The host passes ports to createFederation; see CONTRACT.md.",
+    "persistence": "Federation owns the federation schema (ADR-0002)."
+  }
+}
