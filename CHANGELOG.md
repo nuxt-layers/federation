@@ -4,6 +4,8 @@ No release of Federation exists, and releases are suspended under ADR-0008. Entr
 
 ## 2026-12-24
 
+Cryptographic published `ed25519-transport-v1`; the contract names it as the transport signature profile and closes that reconciliation item.
+
 Contract established (target `1.0.0-target`; nothing implemented):
 
 - Completed `CONTRACT.md` as the artefact's public contract: composition, settings, records, management operations and HTTP API, source and consumer behaviour, native peer profile 1.0, ports, errors, events, security, presentation and acceptance.
