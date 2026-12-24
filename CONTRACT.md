@@ -743,6 +743,8 @@ Minor negotiation selects the highest minor both support. An unknown major or re
 
 Federation imports two libraries: `@nuxt-layers/uuid-generator` and `@nuxt-layers/error-normalisation` (and `zod`). Every other collaboration is a structural port declared by Federation and supplied by the host from the provider's published operations. Federation never imports a provider's internals or reads its data.
 
+A binding of `signatures` to Cryptographic uses `ed25519-transport-v1` with `context.purpose` `transport-authentication`; the port's `ed25519` value names that profile. `publicKey` is served by the key custodian, not by Cryptographic.
+
 ```ts
 import type { ContentSecurityService, Context as ContentSecurityContext, SourceInspectionPort } from '@nuxt-layers/content-security/contracts'  // types only
 
@@ -794,7 +796,7 @@ The screening source contribution of section 8 is `FederationRuntime.inspection`
 | `iam` | IAM Integration: scoped caller resolution and access decision | Enabled use | Deny |
 | `settings` | Configuration 2: declarations and effective values | Enabled use | Disabled; no new disclosure |
 | `clock` | Clock 1 with separate synchronisation assurance | Enabled use | No signing or admission |
-| `signatures` | Cryptographic 1: signature profile (see section 19) | Enabled use | No native exchange |
+| `signatures` | Cryptographic 1: profile `ed25519-transport-v1` | Enabled use | No native exchange |
 | `audit` | Audit 1: evidence intake and receipt | Enabled use | Protected effects refused |
 | `policy` | The deployment's qualified policy authority | Policy-governed actions | Deny |
 | `privacy` | Privacy 1: disclosure and retention | Enabled use | Affected disclosure refused |
@@ -963,13 +965,12 @@ The package follows semantic versioning; capability contract `1`, facet compatib
 
 **Status.** Nothing is implemented. Contract completion is not release, installation or acceptance evidence.
 
-**Settled.** The owner has accepted the design refinements: the short-lived Ed25519 transport profile in the Cryptographic design, origin and rights identification of accepted records, and replies travelling as accepted projections. Comments Engine's published binding matches section 8, and Search's published federated evidence matches the mapping in section 7.
+**Settled.** The owner has accepted the design refinements: the short-lived Ed25519 transport profile in the Cryptographic design, origin and rights identification of accepted records, and replies travelling as accepted projections. Cryptographic's contract publishes `ed25519-transport-v1`, Comments Engine's published binding matches section 8, and Search's published federated evidence matches the mapping in section 7.
 
 **Open with providers and consumers.** Each item blocks the named operation in production, not independent development. None can be settled in this repository.
 
 | Item | State | Needed from the owner named |
 |---|---|---|
-| Ed25519 transport signatures | Accepted in the Cryptographic design; not in Cryptographic's contract | Cryptographic publishes an additive `ed25519` detached signature profile. Native exchange stays not ready until then |
 | Moderation case intake and decision | Published only for Comments Engine | Moderation publishes a general referral and decision interface meeting the `moderation` port |
 | Verification findings | Published only for Comments Engine | Verification publishes a general issuer finding interface |
 | IAM Integration | Scoped resolution is a target addition without a capability declaration | IAM Integration declares it and confirms group scope |

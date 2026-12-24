@@ -67,7 +67,7 @@
         "content-digests",
         "cryptographic-profiles"
       ],
-      "purpose": "Transport signatures and digests; the Ed25519 profile is not yet published."
+      "purpose": "Transport signatures (ed25519-transport-v1) and digests."
     },
     {
       "capability": "UUIDGenerator",
