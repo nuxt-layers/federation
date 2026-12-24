@@ -1,0 +1,51 @@
+{
+  "schemaVersion": 1,
+  "artefact": "federation",
+  "requirements": [
+    {
+      "id": "application-postgresql",
+      "kind": "postgresql",
+      "port": "database",
+      "contract": "CONTRACT.md",
+      "compatibility": "PostgreSQL 18; UTF-8; owner schema federation with separate migration, runtime and diagnostic roles; DB-01",
+      "optional": false,
+      "failureBehavior": "Not ready; refuse affected reads and writes, keep suppression and recover durable work; no in-memory fallback."
+    },
+    {
+      "id": "https-ingress",
+      "kind": "ingress",
+      "port": "handle",
+      "contract": "CONTRACT.md",
+      "compatibility": "HTTPS with TLS 1.2 or later at the approved exact origin for /federation/v1 and /api/federation/v1; verified transport facts",
+      "optional": false,
+      "failureBehavior": "Peers cannot reach the Node; eligibility expires at its bound and reconciliation resumes on recovery."
+    },
+    {
+      "id": "https-egress",
+      "kind": "egress",
+      "port": "peer",
+      "contract": "CONTRACT.md",
+      "compatibility": "Outbound HTTPS to approved exact origins with address vetting and connection pinning; no redirects",
+      "optional": false,
+      "failureBehavior": "Delivery is retried or unknown; existing eligibility expires safely."
+    },
+    {
+      "id": "signing-key-custody",
+      "kind": "secret-custody",
+      "port": "secrets",
+      "contract": "CONTRACT.md",
+      "compatibility": "Non-exportable or access-controlled custody of Node signing keys and database credentials, addressed by opaque reference",
+      "optional": false,
+      "failureBehavior": "No signing or native exchange; suppression continues."
+    },
+    {
+      "id": "utc-assurance",
+      "kind": "clock",
+      "port": "clock",
+      "contract": "CONTRACT.md",
+      "compatibility": "Qualified current UTC under UTC-01; at most 60 seconds of skew",
+      "optional": false,
+      "failureBehavior": "Refuse signing and admission while time is untrusted; reconcile on recovery."
+    }
+  ]
+}
