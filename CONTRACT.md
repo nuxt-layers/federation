@@ -78,3 +78,57 @@ Admission returns the Comments Engine CommandReceipt through its Result wrapper 
 ## Content Security source screening cooperation (compatibility 1)
 
 This additive target binding applies only where the source design mandates screening; no claim of operational availability or new source business API. The source composes Content Security's `@nuxt-layers/content-security/contracts` type-only declarations `SourceInspectionPort`, `Scope`, `Material`, `Grant`, `ContentSecurityService`, `ContentSecurityEvent` and `SourceNotice` (or structurally conforming projections); actual service is injected, not a private or reverse package import. The source registers its scoped grant contribution at composition. `open(c,{scope,material,grant,deadline})` verifies exact owner, revision, bytes, recipient/purpose, authority, applicability and expiry; returns only the authorised bounded immutable stream or failure. `release(c,grant)` revokes/disposes only actual temporary source access, returns confirmed receipt or unknown; no invented remote erasure. Direct ephemeral input cannot promise async reopen unless current qualified immutable custody exists. No normal admission or preview before applicable successful check. Source independently gates both stages using requestAssessment/getEligibility, requires satisfied, complete, current, no indicator and unexpired evidence for exact input; applies its own authorisation, business, moderation and procedure conditions before commitment. Reject changed revision or policy and all stale/unsupported/unknown mandatory checks. Subscribe only to authorised committed assessment/invalidation facts; deduplicate eventId, reconcile sequence gaps via listInvalidations and current query, emit authenticated scope-bound change/deletion/revocation notices and fence immediately. No runtime cycle or private table. Federation binds locally received immutable revision/digest and verified remote provenance, applies the local receiving policy and local mandatory checks; remote evidence never substitutes for them.
+
+## Source contribution and consumer projection facet (compatibility 1, additive target)
+
+Publishes the approved design's source registration, source change and accepted projection operations for any authorised publishing or consuming artefact. It is server-only, additive to the facets above and not an implementation or acceptance claim. It exposes no private collection, peer administration or native protocol operation.
+
+~~~ts
+export namespace FederationExchangeV1 {
+ export type Id = string
+ export type Token = string
+ export type Instant = string
+ export type Scope = {installationId:Id;ownership:'installation'} |
+  {installationId:Id;ownership:'group';tenantId:Id;groupId:Id}
+ export type Ref = {owner:Token;type:Token;id:Id;revision?:Token}
+ export type Context = {scope:Scope;actor:Ref;authority:Ref;purpose:Token;correlationId:Id;deadline:Instant}
+ export type Result<T> = {status:'qualified';value:T;validUntil:Instant} |
+  {status:'absent'|'denied'|'unknown'}
+ export type CommandResult<T> = {status:'committed';value:T;receipt:Ref} |
+  {status:'rejected';code:Token} | {status:'pending'|'unknown';operation:Ref}
+
+ export type Projection = {collection:Token;generation:Id;item:string;sourceRevision:Token;
+  language:string;canonicalUri:string;fields:Readonly<Record<string,unknown>>;expiresAt:Instant;
+  provenance:readonly Ref[]}
+ export type Withdrawal = {collection:Token;generation:Id;item?:string;sourceRevision:Token;reason:Token}
+ export type Accepted = {change:'upsert';projection:Projection;sequence:string} |
+  {change:'withdraw';withdrawal:Withdrawal;sequence:string}
+
+ export type CollectionDescriptor = {collection:Token;owner:Token;typeId:Token;schema:Ref;
+  schemaDigest:string;fields:readonly Token[];purpose:Token;terms?:Ref}
+ export interface SourceContribution {
+  readReleasedProjection(c:Context,x:{collection:Token;item:string;audience:Token}):Promise<Result<Projection>>
+  readSourceSnapshot(c:Context,x:{collection:Token;audience:Token;cursor?:Token;limit:number}):
+    Promise<Result<{items:readonly Projection[];cursor?:Token;complete:boolean;position:Token}>>
+ }
+ export interface SourceService {
+  registerSource(c:Context,x:{descriptor:CollectionDescriptor;contribution:SourceContribution;operationKey:Id}):
+    Promise<CommandResult<{collection:Token;generation:Id}>>
+  unregisterSource(c:Context,x:{collection:Token;operationKey:Id}):Promise<CommandResult<{collection:Token}>>
+  publishSourceChange(c:Context,x:{collection:Token;sourceChangeId:Id;cause:Ref} &
+    ({change:'upsert';projection:Projection}|{change:'withdraw';withdrawal:Withdrawal})):
+    Promise<CommandResult<{sequence:string}>>
+ }
+ export interface ConsumerService {
+  readAcceptedProjections(c:Context,x:{subscription:Id;cursor?:Token;limit:number}):
+    Promise<Result<{items:readonly Accepted[];cursor?:Token;coverage:'complete'|'partial'|'unknown'}>>
+  checkEligibility(c:Context,x:{originNode:Id;generation:Id;item:string;sourceRevision:Token}):
+    Promise<Result<{decision:'allow'|'deny';policyRevision:Token}>>
+  acknowledgeConsumerApplication(c:Context,x:{originNode:Id;generation:Id;item:string;sourceRevision:Token;
+    outcome:'applied'|'suppressed'|'failed'|'unknown';observedAt:Instant;evidence?:Ref;operationKey:Id}):
+    Promise<CommandResult<{receipt:Ref}>>
+ }
+}
+~~~
+
+Registration is an authorised source workload's operation under the `collections.manage` grant, supplied by composition; no client request can create a source. A declared schema is bounded, self-contained and source-owned. `publishSourceChange` requires a collection grant: the same `sourceChangeId` with different content is rejected, the sequence is Federation's, and a committed receipt means durable local acceptance, never remote processing. A source that cannot confirm current release does not publish. Consumers receive only accepted, currently eligible projections and withdrawal signals, apply eligibility before disclosure without a stale allow, suppress on `deny` or `unknown`, and acknowledge each application or suppression separately. Page size is 1–100.
