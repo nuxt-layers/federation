@@ -9,3 +9,68 @@ Provider: `UUIDGenerator` contract version 1 (`1.0.0-target`), root package `@nu
 Use the synchronous `generate-uuid` operation, `generateUuid(version)` with the owner's selected supported version (4 or 7); where no limiting version is specified, the provider default is 7. Accept only `result.ok === true` with the selected or default supported version, RFC variant 2, canonical lowercase `result.value.text` and matching 16-octet bytes; project the text to any existing owner-local ID-only binding. Do not change existing owner-local signatures or pass business context into the UUID library. No new host business service or provider API is implied.
 
 Refuse the affected new allocation or admission using the owner's existing failure result; do not fabricate an identifier or silently fall back. Map `ok: false` or invalid provider output safely at the owner boundary without disclosing raw identifiers or provider exceptions. The record owner enforces scope and atomic uniqueness; retry a confirmed collision only within its bounded policy, never overwrite, and preserve an already allocated identifier on command replay or import. UUID validity does not grant access, prove existence, or establish trusted time. Test-only substitutes reproduce both successful and failed typed results; operational use requires independently accepted compatible revisions.
+
+## Comments Engine publication-exchange, withdrawal and synchronisation binding (target version 1)
+
+Compatibility 1, target server-only projection for Comments Engine. This is additive to existing public interfaces and is not implementation or acceptance evidence. It is a reusable owner-supplied binding of the named conceptual operations, not a new browser endpoint, host business adapter or reverse dependency. No private imports.
+ 
+```ts
+type Id = string
+type Token = string
+type Instant = string
+type Scope = { installationId: Id; ownership: 'installation' } |
+  { installationId: Id; ownership: 'group'; tenantId: Id; groupId: Id }
+type Resolution<T> = {status:'qualified';value:T;validUntil:Instant} |
+  {status:'absent'|'denied'|'unknown'}
+```
+
+UUIDs canonical RFC 9562; tokens non-empty and at most 256 UTF-8 bytes; times UTC ISO 8601. Closed version-1 objects; reject malformed, unknown fields and mismatched scope. Caller/workload, permissions, current standing and assurance come from verified server context bound at composition, never a supplied ID or token. A qualified response expires at the earliest source, policy, evidence or authority expiry. Absent/denied/unknown never grants permission; conceal inaccessible existence. Bounded requests and deadlines; unknown commitment requires lookup/reconciliation of the original operation, never new-key retry. Independent test doubles reproduce permission, scope, expiry, invalidation, failure and uncertain outcomes; no production substitute.
+
+Derived from approved Federation service record §3 source registration, publishSourceChange, receivePublicReply, acknowledgements and reconciliation. Only public-source exchange with explicitly approved collection/source and destination. Federation owns peer trust, native protocol and remote delivery receipts; Comments Engine owns canonical comment, local authority, release, moderation, withdrawal and reply admission.
+
+```ts
+import type { RichTextNode } from '@nuxt-layers/rich-text'
+type SafeBody={format:'plain';body:string}|{format:'inline';body:RichTextNode[]}
+type Body={format:'plain';body:string;mentions?:Id[]}|{format:'inline';body:string;mentions?:Id[]}
+type State='pending'|'visible'|'rejected'|'held'|'hidden'|'removed'|'withdrawn'|'erased'
+type ResourceRef={scope:Scope;kind:'discussion'|'comment'|'revision'|'report'|'operation'|
+ 'disposition'|'export'|'work'|'target';id:Id;revision?:Token}
+type SourceEventType='comment-created'|'revision-committed'|'candidate-rejected'|
+ 'visibility-changed'|'discussion-locked'|'discussion-unlocked'|'policy-changed'|
+ 'report-referred'|'enforcement-completed'|'enforcement-failed'|'comment-withdrawn'|
+ 'comment-erased'|'target-detached'|'disposition-changed'
+type SourceEvent={id:Id;type:`comments-engine.${SourceEventType}`;subjectRef:ResourceRef;
+ version:number;scope:Scope;occurredAt:Instant;effectiveAt:Instant;recordedAt:Instant;
+ correlation:Token;schemaVersion:1;disclosure:'protected'|'public';state?:State}
+type DeliveryReceipt={eventId:Id;destinationRef:Token;version:number;
+ status:'pending'|'acknowledged'|'rejected'|'unknown';receiptRef?:Token}
+type TargetKey={owner:Token;type:Token;id:string}
+type Federated={originRef:Token;foreignId:Token;foreignVersion:Token;messageId:Token;
+ target:TargetKey;action:'create'|'revise'|'withdraw';content?:Body;
+ principalRef:Token;authorityRef:Token}
+interface CommentFederationBinding {
+ exchange(input:{event:SourceEvent;destinationRef:Token;content?:SafeBody}):Promise<Resolution<DeliveryReceipt>>
+}
+type Outcome = 'committed'|'pending'|'rejected'|'conflict'|'cancelled'|'unavailable'|'uncertain'
+type WorkState = 'queued'|'running'|'retry'|'completed'|'failed'|'cancelled'|'unknown'
+type DispositionState = 'pending'|'completed'|'exception'|'unknown'|'not-applicable'
+type CommandReceipt = { operationId: Id; outcome: Outcome; resourceRef?: ResourceRef;
+  version?: number; state?: State|WorkState; downstreamStatus?: DispositionState;
+  revisionId?: Id; dispositionId?: Id }
+type CodeSuffix = 'invalid-input'|'invalid-content'|'invalid-parent'|'limit-exceeded'|
+  'unsupported'|'unauthenticated'|'forbidden'|'assurance-required'|'procedure-required'|
+  'not-found'|'locked'|'stale-version'|'idempotency-conflict'|'invalid-transition'|
+  'preservation-required'|'cursor-expired'|'throttled'|'capacity'|'dependency-unavailable'|
+  'time-untrusted'|'policy-unavailable'|'assessment-unavailable'|'evidence-unavailable'|
+  'storage-unavailable'|'outcome-unknown'|'internal'
+type Failure = { code: `comments-engine.${CodeSuffix}`;
+  messageKey: `comments-engine.error.${CodeSuffix}`; outcome: 'rejected'|'conflict'|
+  'unavailable'|'uncertain'; operationId?: Id; retryAfterSeconds?: number;
+  parameters?: { field?: Token; limit?: number } }
+type Result<T> = { ok: true; value: T } | { ok: false; error: Failure }
+interface CommentSourceAdmission {
+ exchangeFederated(input:Federated & {idempotencyKey:Token}):Promise<Result<CommandReceipt>>
+}
+```
+
+Admission returns the Comments Engine CommandReceipt through its Result wrapper as documented by the source's comment-enforcement/exchange operation; never interpret transport receipt as local admission. Register release/snapshot/current revision resolver from source; invoke publishSourceChange for allowed upsert or withdrawal using event.id as source change key, exact resource revision and authorised collection. Verify current source public eligibility, registered destination, expiry, immutable digest, scope, origin proof and version before material leaves; protected events never disclose text or private metadata; withdrawal carries only minimum tombstone reference even after source suppression. The optional content is exact authorised safe current projection (never pending, report, appreciation, private comment or revision history); absence for upsert is unknown, not invented content. Qualify pending for durable local handoff only; acknowledged only on confirmed qualified destination receipt for the exact event, revision and destination; rejected on definitive refusal; unknown on uncertain outcome or unavailable facts. Retry/reconcile by stable event/destination/version, no new-key duplicates. Apply native signed protocol and peer trust in Federation; do not expose raw peer network or credentials to Comments Engine. Receive verified origin public reply proposal or amendment/withdrawal through source admission only; source validates mapped principal, source public eligibility, moderation and exact foreign origin/version; unqualified foreign input denies. Unknown remote withdrawal never restores local visibility. Reconciliation uses current source release and checkpoint and separate per-destination receipts; version gaps require bounded refresh. No guarantee of global erasure or transitive replication.
