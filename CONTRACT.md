@@ -91,6 +91,7 @@ export interface FederationRuntime {
   source: FederationExchangeV1.SourceService        // section 8
   consumer: FederationExchangeV1.IdentifiedConsumerService // section 7
   comments: CommentFederationBinding                // section 8
+  inspection: SourceInspectionPort                  // sections 7 and 8
   peer: PeerProtocol                                // section 9
   tasks: FederationTasks                            // section 7
   events: FederationEventReader                     // section 13
@@ -250,7 +251,7 @@ export type DownstreamState = 'pending'|'applied'|'suppressed'|'failed'|'unknown
 | Subscription | `requested` → `awaiting-remote` or `awaiting-local` → `active`; `active` ↔ `paused`; any open → `suspended`; cancel, expiry, refusal or peer revocation → `closing` → `closed` |
 | Delivery | `queued` → `attempting` → `acknowledged`, `refused`, `unknown` or `retry-wait`; age or attempts exceeded → `exhausted`; cancellation → `cancelled`, except a possibly transmitted attempt stays `unknown` until reconciled |
 
-Any other transition fails with `federation.conflict`. Restrictive transitions (pause, suspend, revoke, withdraw) are permitted while dependencies are degraded; transitions that widen disclosure are not. A tuple of peer, collection, generation and direction has at most one open subscription.
+Any other transition fails with `federation.conflict`. Restrictive transitions (pause, suspend, revoke, withdraw) are permitted while dependencies are degraded; transitions that widen disclosure are not. A tuple of peer, collection, generation and direction has at most one open subscription. A collection's `destinations` lists the peers that may see its advertisement and subscribe; an empty list means none.
 
 ## 6. Management operations and HTTP API
 
@@ -418,6 +419,10 @@ export namespace FederationExchangeV1 {
 A Search composition maps an `AcceptedRecord` to Search's federated envelope as origin = `originNode`, peer = `peer`, rights evidence = `rightsEvidence`, expiry = `expiresAt`, revision = the record's `sourceRevision`, watermark = `sequence`.
 
 **Public replies.** Profile version 1 has no reply operation. A reply reaches its origin only as an ordinary accepted projection over a subscription the origin holds to the replying Node's collection, and takes effect only through the source's admission operation (for comments, `CommentSourceAdmission.exchangeFederated`, supplied as a port). Federation never creates a domain record itself.
+
+### Screening received content
+
+A received item intended for users is held `quarantined` until screened. The assessed material is the RFC 8785 form of its `language`, `canonicalUri` and `fields`, with the item's `sourceRevision` as revision and the SHA-256 of those bytes as digest; `inspection.open` returns exactly those bytes under a current grant. Federation requests an assessment, then releases the item only while `getEligibility` reports current, complete and unindicated evidence for that revision and digest, and rechecks on `listInvalidations`. Anything else leaves the item quarantined. A publish-only Node needs none of this.
 
 ### Events consumed and tasks
 
@@ -593,7 +598,15 @@ The native profile is how two installations interoperate. It does not depend on 
 | Signature label and parameters | label `fed`; `created`, `expires`, `keyid`, `alg="ed25519"`, `tag="nuxt-federation-v1"` |
 | Lifetime and skew | `expires - created` at most 300 seconds; at most 60 seconds of clock skew |
 | Key identifier | `{origin}/federation/v1/keys/{thumbprint}`; an identifier only, never fetched |
-| Fingerprint | base64url RFC 7638 SHA-256 thumbprint of the public key |
+| Fingerprint | base64url RFC 7638 SHA-256 thumbprint of the public key; for `x` = `11qYAYKxCrfVS_7TyWQHOg7hcvPapiMlrwIaaPcHURo` it is `kPrK_qmxVWaYVA9wwBF6Iuo3vVzz7TxHCTwXBygrS4k` |
+
+**Identifying the parties.** The sender of a signed request is the holder of `keyid`, whose origin prefix names the peer; this identifies the sender of `GET` requests, which carry no body. The `{id}` in subscription routes is the shared wire `subscriptionId`.
+
+**Manifest.** A manifest request is unsigned but carries `Federation-Request-Id` and `Federation-Nonce`. The response is signed with an active key listed in the manifest and covers both, as above.
+
+**First contact.** A signed request from a key that is not yet bound cannot be admitted. If it is a challenge whose `keyid` origin is in `allowed-peer-origins`, the receiver records a rate-limited verification request; either way it answers `403 federation.untrusted-peer`. An operator then discovers that origin and verifies its fingerprint, after which the initiator's retry is admitted. A challenge response is signed with the responder's active key, and the request with the key named by `Challenge.keyId`, so each proves possession.
+
+**Key rotation.** A new key appears as `pending` in a manifest signed by an already bound active key. The peer challenges it with purpose `key-rotation` and binds it only after that proof; the old and new keys overlap for 24 hours. A key that is not introduced this way needs discovery and verification again.
 
 The receiver verifies the key binding it approved, the digest over the received bytes, the signature, the lifetime, the expected sender and recipient, and that the nonce is unused, recording it atomically. A response echoes the request identifier and nonce. Changed content under a used request identifier is refused. An unqualified clock refuses signing and admission. Transport signatures are short-lived authentication only, not durable evidence. If current cryptographic policy disallows the profile, the exchange is refused, never downgraded.
 
@@ -731,6 +744,8 @@ Minor negotiation selects the highest minor both support. An unknown major or re
 Federation imports two libraries: `@nuxt-layers/uuid-generator` and `@nuxt-layers/error-normalisation` (and `zod`). Every other collaboration is a structural port declared by Federation and supplied by the host from the provider's published operations. Federation never imports a provider's internals or reads its data.
 
 ```ts
+import type { ContentSecurityService, Context as ContentSecurityContext, SourceInspectionPort } from '@nuxt-layers/content-security/contracts'  // types only
+
 export interface FederationPorts {
   iam: { resolveCaller(request: Request): Promise<unknown | null>
     decide(x: { caller: unknown; scope: FederationExchangeV1.Scope; permission: string; resource: FederationExchangeV1.Ref; purpose: string; correlationId: Uuid }): Promise<'allow'|'deny'|'step-up'|'unavailable'> }
@@ -746,7 +761,9 @@ export interface FederationPorts {
   privacy: QualifyingPort & { retention(x: { scope: FederationExchangeV1.Scope; category: string; trigger: Instant }): Promise<{ until: Instant; evidence: FederationExchangeV1.Ref } | 'unknown'> }
   legal: QualifyingPort
   scheduler: { register(tasks: readonly { name: TaskName; everySeconds: number; run(occurrenceId: string, fence: number): Promise<'completed'|'retryable-failure'|'permanent-failure'|'unknown'> }[]): Promise<void> }
-  safety?: { open: unknown; assess(x: { scope: FederationExchangeV1.Scope; material: FederationExchangeV1.Ref; digest: Digest; bytes: Uint8Array; correlationId: Uuid }): Promise<'satisfied'|'indicated'|'unknown'> }
+  safety?: {
+    service: Pick<ContentSecurityService, 'requestAssessment'|'getEligibility'|'listInvalidations'>
+    context(scope: FederationExchangeV1.Scope, correlationId: Uuid): Promise<ContentSecurityContext | 'unavailable'> }
   verification?: QualifyingPort
   moderation?: { refer(x: { scope: FederationExchangeV1.Scope; subject: FederationExchangeV1.Ref; reasonCode: string; operationKey: Uuid }): Promise<{ caseRef: FederationExchangeV1.Ref } | 'unavailable'|'unknown'>
     decision(ref: FederationExchangeV1.Ref): Promise<{ effect: 'quarantined'|'refused'|'released'; effectiveUntil?: Instant } | 'unknown'> }
@@ -768,7 +785,9 @@ export type QualifyingPort = {
 export interface SqlProvider { connect(): Promise<{ query(text: string, values?: unknown[]): Promise<{ rows: unknown[] }>; release(): void }> }
 ```
 
-`restricted`, `unknown` and `denied` never widen disclosure: Federation applies a stated restriction it can enforce and otherwise refuses. The `safety.open` member is the composition point for the Content Security source contribution in section 8, whose `open` and `release` signatures are Content Security's.
+`restricted`, `unknown` and `denied` never widen disclosure: Federation applies a stated restriction it can enforce and otherwise refuses.
+
+The screening source contribution of section 8 is `FederationRuntime.inspection`, which the host passes to Content Security's `inspection` array with its own `SourceRegistration` (owner `federation`, resource type `projection`, material format `application/json`).
 
 | Port | Provider and published interface | Required | Without it |
 |---|---|---|---|
@@ -944,17 +963,18 @@ The package follows semantic versioning; capability contract `1`, facet compatib
 
 **Status.** Nothing is implemented. Contract completion is not release, installation or acceptance evidence.
 
-**Open with providers and consumers.** Each item blocks the named operation in production, not independent development.
+**Settled.** The owner has accepted the design refinements: the short-lived Ed25519 transport profile in the Cryptographic design, origin and rights identification of accepted records, and replies travelling as accepted projections. Comments Engine's published binding matches section 8, and Search's published federated evidence matches the mapping in section 7.
 
-| Item | State | Needed |
+**Open with providers and consumers.** Each item blocks the named operation in production, not independent development. None can be settled in this repository.
+
+| Item | State | Needed from the owner named |
 |---|---|---|
-| Ed25519 transport signatures | The Cryptographic design permits a short-lived profile; Cryptographic's contract publishes none | Cryptographic adds an additive `ed25519` detached signature profile. Native exchange stays not ready until then |
-| Moderation case intake and decision | Moderation publishes only a binding for Comments Engine | A general referral and decision interface; the `moderation` port states what Federation needs |
-| Verification findings | Verification publishes only a binding for Comments Engine | A general issuer finding interface |
-| IAM Integration | Scoped resolution is a target addition without a capability declaration | Declaration and group-scope confirmation |
-| Audit, Privacy, Legal Compliance, Configuration | Published contracts are target only; ports above are projections | Binding adapters proved against accepted releases |
+| Ed25519 transport signatures | Accepted in the Cryptographic design; not in Cryptographic's contract | Cryptographic publishes an additive `ed25519` detached signature profile. Native exchange stays not ready until then |
+| Moderation case intake and decision | Published only for Comments Engine | Moderation publishes a general referral and decision interface meeting the `moderation` port |
+| Verification findings | Published only for Comments Engine | Verification publishes a general issuer finding interface |
+| IAM Integration | Scoped resolution is a target addition without a capability declaration | IAM Integration declares it and confirms group scope |
+| Audit, Privacy, Legal Compliance, Configuration | Published contracts are targets; ports here are projections | Binding adapters proved against accepted releases |
 | Site Hosting, Integrations | No general interface | Required only when those options are selected |
-| Policy authority | Policy discovery registration is separate governance work | An accepted provider |
-| Search | Its contract states Federation publishes none | Search updates that statement and confirms the mapping in section 7 |
-| Publishing domains | Assessment, Course, Events, Job, Marketplace, Product and others register sources | Each confirms its projection schema in its own contract |
-| Federated replies | No native reply operation in version 1 | Owner confirmation that section 7 meets the reply requirement |
+| Policy authority | No accepted provider; discovery registration is separate governance work | An accepted provider |
+| Search | Its contract still says Federation publishes none | Search updates that statement |
+| Publishing domains | No publisher of a projection schema yet | Assessment, Course, Events, Job, Marketplace, Product and others define theirs in their own contracts |
