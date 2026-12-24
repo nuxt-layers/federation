@@ -444,7 +444,7 @@ Events are idempotent by `eventId`. Each task requires a purpose-bound workload 
 
 ## 8. Published binding facets
 
-The four facets below were published before this contract was completed. Their declarations and obligations are unchanged and remain binding; sections 1 to 7 and 9 onwards complete them.
+The four facets below were published before this contract was completed. Their declarations and obligations are unchanged and remain binding; sections 1 to 7 and 9 onwards complete them. Unqualified type names in a facet's code belong to that facet: in particular, the Comments Engine binding's `Result`, `Id`, `Token` and `Scope` are its own, and its `Result` is not the `Result` of section 4.
 
 ## UUID Generator dependency binding
 
