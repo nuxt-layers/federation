@@ -975,7 +975,8 @@ The package follows semantic versioning; capability contract `1`, facet compatib
 | Verification findings | Published only for Comments Engine | Verification publishes a general issuer finding interface |
 | IAM Integration | Scoped resolution is a target addition without a capability declaration | IAM Integration declares it and confirms group scope |
 | Audit, Privacy, Legal Compliance, Configuration | Published contracts are targets; ports here are projections | Binding adapters proved against accepted releases |
-| Site Hosting, Integrations | No general interface | Required only when those options are selected |
+| Site Hosting | Target contract published (compatibility 1); its `federationOrigins` adapter satisfies `origins` | Required only when site-managed origins are selected |
+| Integrations | No general interface | Required only when that option is selected |
 | Policy authority | No accepted provider; discovery registration is separate governance work | An accepted provider |
 | Search | Its contract still says Federation publishes none | Search updates that statement |
 | Publishing domains | No publisher of a projection schema yet | Assessment, Course, Events, Job, Marketplace, Product and others define theirs in their own contracts |

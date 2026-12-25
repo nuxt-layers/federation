@@ -2,6 +2,10 @@
 
 No release of Federation exists, and releases are suspended under ADR-0008. Entries describe the published contract, never available software.
 
+## 2026-12-25
+
+Site Hosting published its target contract. The `origins` port is bound to it, and `capability.json` requires Site Hosting compatibility 1.
+
 ## 2026-12-24
 
 Cryptographic published `ed25519-transport-v1`; the contract names it as the transport signature profile and closes that reconciliation item.
