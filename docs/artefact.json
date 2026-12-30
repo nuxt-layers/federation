@@ -1,0 +1,577 @@
+{
+  "schemaVersion": 1,
+  "profile": "conceptual",
+  "id": "federation",
+  "name": "Federation",
+  "description": "Coordinates authorised cross-installation peer exchange, subscriptions, checkpoints and withdrawal evidence; no source ownership or transitive trust.",
+  "kind": "service",
+  "subtype": "service",
+  "classification": "technical",
+  "ownership": "technical",
+  "designRecord": "docs/services/federation/services-record.md",
+  "provides": [
+    {
+      "id": "peer-management",
+      "type": "service",
+      "description": "Scoped discovery, verification, approval and lifecycle of direct peer relationships."
+    },
+    {
+      "id": "publication-exchange",
+      "type": "service",
+      "description": "Source-approved public collection declarations, previews, advertisements, subscriptions and qualified projection handoff."
+    },
+    {
+      "id": "synchronisation",
+      "type": "service",
+      "description": "Signed notice/pull exchange, durable deliveries, checkpoints, receipts and bounded reconciliation."
+    },
+    {
+      "id": "withdrawal",
+      "type": "service",
+      "description": "Source-authorised withdrawal, local suppression, downstream receipt tracking and reconciliation."
+    },
+    {
+      "id": "federation-http",
+      "type": "http-api",
+      "description": "Versioned management and signed native peer HTTP interfaces."
+    },
+    {
+      "id": "federation-settings",
+      "type": "configuration",
+      "description": "Scoped declarations and effective federation settings."
+    },
+    {
+      "id": "federation-events",
+      "type": "event",
+      "description": "Committed local federation lifecycle facts."
+    },
+    {
+      "id": "federation-tasks",
+      "type": "command",
+      "description": "Bounded scheduled work and reconciliation."
+    },
+    {
+      "id": "federation-errors",
+      "type": "errors",
+      "description": "Qualified source-owned error catalogue."
+    },
+    {
+      "id": "federation-health",
+      "type": "query",
+      "description": "Scoped readiness and operational health."
+    },
+    {
+      "id": "federation-report-source",
+      "type": "data",
+      "description": "Authorised measures and reporting source."
+    },
+    {
+      "id": "federation-portability",
+      "type": "service",
+      "description": "Scoped exports and draft-only imports."
+    },
+    {
+      "id": "federation-presentation",
+      "type": "presentation",
+      "description": "Optional, embeddable nine-screen management workspace with role-scoped guided onboarding, publication and subscription journeys, contextual recovery, adaptive accessible presentation and shared theme integration."
+    },
+    {
+      "id": "help-resources",
+      "type": "data",
+      "description": "Source-owned contextual help for all nine screens, guided journeys, errors, qualified outcomes and corrective actions."
+    },
+    {
+      "id": "internationalisation-resources",
+      "type": "data",
+      "description": "Namespaced localisable interface, guided journey, state, validation, feedback, accessibility and error messages."
+    }
+  ],
+  "requires": [
+    {
+      "id": "iam-integration",
+      "interface": "caller-resolution",
+      "optional": false,
+      "scope": "Enabled local authority",
+      "rationale": "Enabled local authority"
+    },
+    {
+      "id": "iam-integration",
+      "interface": "access-decision-port",
+      "optional": false,
+      "scope": "Enabled local authority",
+      "rationale": "Enabled local authority"
+    },
+    {
+      "id": "configuration",
+      "interface": "setting-declaration",
+      "optional": false,
+      "scope": "Enabled settings",
+      "rationale": "Enabled settings"
+    },
+    {
+      "id": "configuration",
+      "interface": "effective-settings",
+      "optional": false,
+      "scope": "Enabled settings",
+      "rationale": "Enabled settings"
+    },
+    {
+      "id": "clock",
+      "interface": "current-time",
+      "optional": false,
+      "scope": "Enabled exchange and expiry",
+      "rationale": "Enabled exchange and expiry"
+    },
+    {
+      "id": "clock",
+      "interface": "temporal-validation",
+      "optional": false,
+      "scope": "Enabled exchange and expiry",
+      "rationale": "Enabled exchange and expiry"
+    },
+    {
+      "id": "cryptographic",
+      "interface": "digital-signatures",
+      "optional": false,
+      "scope": "Enabled protocol assurance",
+      "rationale": "Enabled protocol assurance"
+    },
+    {
+      "id": "cryptographic",
+      "interface": "content-digests",
+      "optional": false,
+      "scope": "Enabled protocol assurance",
+      "rationale": "Enabled protocol assurance"
+    },
+    {
+      "id": "cryptographic",
+      "interface": "cryptographic-profiles",
+      "optional": false,
+      "scope": "Enabled protocol assurance",
+      "rationale": "Enabled protocol assurance"
+    },
+    {
+      "id": "random-signature",
+      "interface": "generate-uuid",
+      "optional": false,
+      "scope": "Owned identifiers",
+      "rationale": "Owned identifiers"
+    },
+    {
+      "id": "error-normalisation",
+      "interface": "normalise-error",
+      "optional": false,
+      "scope": "Safe errors",
+      "rationale": "Safe errors"
+    },
+    {
+      "id": "audit",
+      "interface": "evidence-intake",
+      "optional": false,
+      "scope": "Required accountable evidence",
+      "rationale": "Required accountable evidence"
+    },
+    {
+      "id": "privacy",
+      "interface": "disclosure-constraint",
+      "optional": false,
+      "scope": "Enabled disclosure and lifecycle",
+      "rationale": "Enabled disclosure and lifecycle"
+    },
+    {
+      "id": "privacy",
+      "interface": "retention-coordination",
+      "optional": false,
+      "scope": "Enabled disclosure and lifecycle",
+      "rationale": "Enabled disclosure and lifecycle"
+    },
+    {
+      "id": "legal-compliance",
+      "interface": "qualified-constraint",
+      "optional": false,
+      "scope": "Enabled legal qualification",
+      "rationale": "Enabled legal qualification"
+    },
+    {
+      "id": "legal-compliance",
+      "interface": "rule-qualification",
+      "optional": false,
+      "scope": "Enabled legal qualification",
+      "rationale": "Enabled legal qualification"
+    },
+    {
+      "id": "scheduler",
+      "interface": "schedule-registration",
+      "optional": false,
+      "scope": "Enabled unattended exchange",
+      "rationale": "Enabled unattended exchange"
+    },
+    {
+      "id": "scheduler",
+      "interface": "occurrence-dispatch",
+      "optional": false,
+      "scope": "Enabled unattended exchange",
+      "rationale": "Enabled unattended exchange"
+    },
+    {
+      "id": "content-security",
+      "interface": "assessment-request",
+      "optional": true,
+      "scope": "Receiving user-facing projections",
+      "rationale": "Receiving user-facing projections",
+      "absenceMode": "Publishing-only remains available; affected inbound content quarantined."
+    },
+    {
+      "id": "content-security",
+      "interface": "assessment-query",
+      "optional": true,
+      "scope": "Receiving user-facing projections",
+      "rationale": "Receiving user-facing projections",
+      "absenceMode": "Publishing-only remains available; affected inbound content quarantined."
+    },
+    {
+      "id": "verification",
+      "interface": "issuer-trust",
+      "optional": true,
+      "scope": "Selected issuer assurance",
+      "rationale": "Selected issuer assurance",
+      "absenceMode": "Deny actions requiring unavailable proof."
+    },
+    {
+      "id": "verification",
+      "interface": "qualified-finding",
+      "optional": true,
+      "scope": "Selected issuer assurance",
+      "rationale": "Selected issuer assurance",
+      "absenceMode": "Deny actions requiring unavailable proof."
+    },
+    {
+      "id": "moderation",
+      "interface": "case-intake",
+      "optional": true,
+      "scope": "Selected or required case review",
+      "rationale": "Selected or required case review",
+      "absenceMode": "Keep affected material restricted; review unavailable."
+    },
+    {
+      "id": "moderation",
+      "interface": "moderation-decision",
+      "optional": true,
+      "scope": "Selected or required case review",
+      "rationale": "Selected or required case review",
+      "absenceMode": "Keep affected material restricted; review unavailable."
+    },
+    {
+      "id": "moderation",
+      "interface": "appeal",
+      "optional": true,
+      "scope": "Selected or required case review",
+      "rationale": "Selected or required case review",
+      "absenceMode": "Keep affected material restricted; review unavailable."
+    },
+    {
+      "id": "workflow",
+      "interface": "approval-case",
+      "optional": true,
+      "scope": "Mandated procedures",
+      "rationale": "Mandated procedures",
+      "absenceMode": "No protected completion without matching required evidence."
+    },
+    {
+      "id": "workflow",
+      "interface": "approval-outcome",
+      "optional": true,
+      "scope": "Mandated procedures",
+      "rationale": "Mandated procedures",
+      "absenceMode": "No protected completion without matching required evidence."
+    },
+    {
+      "id": "workflow",
+      "interface": "procedure-requirement-evidence",
+      "optional": true,
+      "scope": "Mandated procedures",
+      "rationale": "Mandated procedures",
+      "absenceMode": "No protected completion without matching required evidence."
+    },
+    {
+      "id": "message-queue",
+      "interface": "message-handoff",
+      "optional": true,
+      "scope": "Distributed committed event delivery",
+      "rationale": "Distributed committed event delivery",
+      "absenceMode": "Durable cursor-based consumer handoff remains available."
+    },
+    {
+      "id": "logging",
+      "interface": "diagnostic-intake",
+      "optional": true,
+      "scope": "Selected diagnostics",
+      "rationale": "Selected diagnostics",
+      "absenceMode": "Native bounded health counter remains available."
+    },
+    {
+      "id": "observability",
+      "interface": "signal-intake",
+      "optional": true,
+      "scope": "Selected monitoring",
+      "rationale": "Selected monitoring",
+      "absenceMode": "Native scoped health remains available."
+    },
+    {
+      "id": "integrations",
+      "interface": "provider-operation",
+      "optional": true,
+      "scope": "Selected external adapter",
+      "rationale": "Selected external adapter",
+      "absenceMode": "Affected adapter unavailable; no silent native fallback."
+    },
+    {
+      "id": "integrations",
+      "interface": "connection-management",
+      "optional": true,
+      "scope": "Selected external adapter",
+      "rationale": "Selected external adapter",
+      "absenceMode": "Affected adapter unavailable; no silent native fallback."
+    },
+    {
+      "id": "site-hosting",
+      "interface": "site-binding",
+      "optional": true,
+      "scope": "Selected site-managed origin",
+      "rationale": "Selected site-managed origin",
+      "absenceMode": "Use independently verified host-controlled origin or disable exchange."
+    },
+    {
+      "id": "site-hosting",
+      "interface": "hostname-resolution",
+      "optional": true,
+      "scope": "Selected site-managed origin",
+      "rationale": "Selected site-managed origin",
+      "absenceMode": "Use independently verified host-controlled origin or disable exchange."
+    },
+    {
+      "id": "theme-manager",
+      "interface": "effective-theme",
+      "optional": true,
+      "scope": "Selected management workspace",
+      "rationale": "Effective semantic theme for the selected management workspace.",
+      "absenceMode": "Headless mode remains available; no unthemed workspace."
+    },
+    {
+      "id": "ui",
+      "interface": "component-library",
+      "optional": true,
+      "scope": "Selected management workspace",
+      "rationale": "Shared accessible visual and interaction primitives for the selected management workspace.",
+      "absenceMode": "Headless mode remains available; selected workspace requires the shared UI contract."
+    },
+    {
+      "id": "caching",
+      "interface": "cache-read",
+      "optional": true,
+      "scope": "Selected public and summary acceleration",
+      "rationale": "Selected public and summary acceleration",
+      "absenceMode": "Bounded authoritative reads; no stale allow."
+    },
+    {
+      "id": "caching",
+      "interface": "cache-write",
+      "optional": true,
+      "scope": "Selected public and summary acceleration",
+      "rationale": "Selected public and summary acceleration",
+      "absenceMode": "Bounded authoritative reads; no stale allow."
+    },
+    {
+      "id": "caching",
+      "interface": "cache-invalidation",
+      "optional": true,
+      "scope": "Selected public and summary acceleration",
+      "rationale": "Selected public and summary acceleration",
+      "absenceMode": "Bounded authoritative reads; no stale allow."
+    }
+  ],
+  "relationships": [
+    {
+      "target": "search",
+      "type": "information-exchange",
+      "rationale": "Source-owned public cooperation; see canonical record."
+    },
+    {
+      "target": "verification",
+      "type": "information-exchange",
+      "rationale": "Source-owned public cooperation; see canonical record."
+    },
+    {
+      "target": "moderation",
+      "type": "information-exchange",
+      "rationale": "Source-owned public cooperation; see canonical record."
+    },
+    {
+      "target": "publisher",
+      "type": "information-exchange",
+      "rationale": "Source-owned public cooperation; see canonical record."
+    },
+    {
+      "target": "site-hosting",
+      "type": "information-exchange",
+      "rationale": "Source-owned public cooperation; see canonical record."
+    },
+    {
+      "target": "assessment",
+      "type": "information-exchange",
+      "rationale": "Scoped public cooperation under the canonical Federation specification."
+    },
+    {
+      "target": "comments-engine",
+      "type": "information-exchange",
+      "rationale": "Scoped public cooperation under the canonical Federation specification."
+    },
+    {
+      "target": "course",
+      "type": "information-exchange",
+      "rationale": "Scoped public cooperation under the canonical Federation specification."
+    },
+    {
+      "target": "marketplace",
+      "type": "information-exchange",
+      "rationale": "Scoped public cooperation under the canonical Federation specification."
+    },
+    {
+      "target": "job",
+      "type": "information-exchange",
+      "rationale": "Scoped public cooperation under the canonical Federation specification."
+    },
+    {
+      "target": "events",
+      "type": "information-exchange",
+      "rationale": "Scoped public cooperation under the canonical Federation specification."
+    },
+    {
+      "target": "product",
+      "type": "information-exchange",
+      "rationale": "Scoped public cooperation under the canonical Federation specification."
+    },
+    {
+      "target": "reporting",
+      "type": "information-exchange",
+      "rationale": "Scoped public cooperation under the canonical Federation specification."
+    },
+    {
+      "target": "help",
+      "type": "information-exchange",
+      "rationale": "Scoped public cooperation under the canonical Federation specification."
+    },
+    {
+      "target": "localisation",
+      "type": "information-exchange",
+      "rationale": "Scoped public cooperation under the canonical Federation specification."
+    },
+    {
+      "target": "iam-integration",
+      "type": "information-exchange",
+      "rationale": "Scoped public cooperation under the canonical Federation specification."
+    },
+    {
+      "target": "configuration",
+      "type": "information-exchange",
+      "rationale": "Scoped public cooperation under the canonical Federation specification."
+    },
+    {
+      "target": "clock",
+      "type": "information-exchange",
+      "rationale": "Scoped public cooperation under the canonical Federation specification."
+    },
+    {
+      "target": "cryptographic",
+      "type": "information-exchange",
+      "rationale": "Scoped public cooperation under the canonical Federation specification."
+    },
+    {
+      "target": "random-signature",
+      "type": "information-exchange",
+      "rationale": "Scoped public cooperation under the canonical Federation specification."
+    },
+    {
+      "target": "error-normalisation",
+      "type": "information-exchange",
+      "rationale": "Scoped public cooperation under the canonical Federation specification."
+    },
+    {
+      "target": "audit",
+      "type": "information-exchange",
+      "rationale": "Scoped public cooperation under the canonical Federation specification."
+    },
+    {
+      "target": "privacy",
+      "type": "information-exchange",
+      "rationale": "Scoped public cooperation under the canonical Federation specification."
+    },
+    {
+      "target": "legal-compliance",
+      "type": "information-exchange",
+      "rationale": "Scoped public cooperation under the canonical Federation specification."
+    },
+    {
+      "target": "scheduler",
+      "type": "information-exchange",
+      "rationale": "Scoped public cooperation under the canonical Federation specification."
+    },
+    {
+      "target": "content-security",
+      "type": "information-exchange",
+      "rationale": "Scoped public cooperation under the canonical Federation specification."
+    },
+    {
+      "target": "workflow",
+      "type": "information-exchange",
+      "rationale": "Scoped public cooperation under the canonical Federation specification."
+    },
+    {
+      "target": "message-queue",
+      "type": "information-exchange",
+      "rationale": "Scoped public cooperation under the canonical Federation specification."
+    },
+    {
+      "target": "logging",
+      "type": "information-exchange",
+      "rationale": "Scoped public cooperation under the canonical Federation specification."
+    },
+    {
+      "target": "observability",
+      "type": "information-exchange",
+      "rationale": "Scoped public cooperation under the canonical Federation specification."
+    },
+    {
+      "target": "integrations",
+      "type": "information-exchange",
+      "rationale": "Scoped public cooperation under the canonical Federation specification."
+    },
+    {
+      "target": "theme-manager",
+      "type": "information-exchange",
+      "rationale": "Scoped public cooperation under the canonical Federation specification."
+    },
+    {
+      "target": "ui",
+      "type": "information-exchange",
+      "rationale": "Scoped public cooperation under the canonical Federation specification."
+    },
+    {
+      "target": "caching",
+      "type": "information-exchange",
+      "rationale": "Scoped public cooperation under the canonical Federation specification."
+    }
+  ],
+  "governingDecisions": [
+    "ADR-0001",
+    "ADR-0009",
+    "ADR-0011",
+    "ADR-0012",
+    "ADR-0016",
+    "ADR-0019",
+    "ADR-0020",
+    "ADR-0022"
+  ],
+  "unresolvedRelationships": [],
+  "presentation": "optional"
+}
